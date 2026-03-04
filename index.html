@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PylonHQ — AI Data Infrastructure</title>
+<meta name="description" content="PylonHQ builds infrastructure for AI-native data operations. Home of RelayData and NousDB.">
+<meta property="og:title" content="PylonHQ — AI Data Infrastructure">
+<meta property="og:description" content="We build infrastructure for AI-native data operations.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pylonhq.dev">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231B2D4F'/><text x='16' y='22' font-family='system-ui' font-size='16' font-weight='700' fill='white' text-anchor='middle'>P</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:         #1B2D4F;
+    --navy-deep:    #0E1726;
+    --navy-mid:     #253D63;
+    --navy-surface: #162033;
+    --indigo:       #4F46E5;
+    --indigo-hover: #6366F1;
+    --indigo-light: #818CF8;
+    --cyan:         #0891B2;
+    --cyan-light:   #22D3EE;
+    --white:        #FFFFFF;
+    --white-90:     rgba(255,255,255,0.9);
+    --white-60:     rgba(255,255,255,0.6);
+    --white-40:     rgba(255,255,255,0.4);
+    --white-20:     rgba(255,255,255,0.2);
+    --white-08:     rgba(255,255,255,0.08);
+    --white-04:     rgba(255,255,255,0.04);
+    --font:         'General Sans', 'DM Sans', system-ui, -apple-system, sans-serif;
+    --mono:         'JetBrains Mono', 'SF Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--navy-deep);
+    color: var(--white);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  /* ═══════ NOISE TEXTURE ═══════ */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ═══════ GLOW ═══════ */
+  .glow {
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    filter: blur(120px);
+  }
+  .glow-1 {
+    top: -200px;
+    right: -100px;
+    background: rgba(79, 70, 229, 0.06);
+  }
+  .glow-2 {
+    bottom: -300px;
+    left: -200px;
+    background: rgba(8, 145, 178, 0.04);
+  }
+
+  /* ═══════ LAYOUT ═══════ */
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 48px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ═══════ NAV ═══════ */
+  nav {
+    padding: 32px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    animation: fadeIn 0.8s ease both;
+  }
+  .nav-wordmark {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .nav-wordmark span {
+    color: var(--white-40);
+    font-weight: 500;
+  }
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--white-40);
+    text-decoration: none;
+    transition: color 0.2s ease;
+    letter-spacing: 0.2px;
+  }
+  .nav-links a:hover {
+    color: var(--white-90);
+  }
+
+  /* ═══════ HERO ═══════ */
+  .hero {
+    padding: 120px 0 100px;
+    max-width: 640px;
+  }
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--indigo-light);
+    margin-bottom: 24px;
+    animation: fadeUp 0.7s ease both;
+    animation-delay: 0.1s;
+  }
+  .hero h1 {
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -1px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.7s ease both;
+    animation-delay: 0.2s;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--white-40);
+    font-weight: 300;
+  }
+  .hero p {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.7;
+    color: var(--white-40);
+    max-width: 520px;
+    animation: fadeUp 0.7s ease both;
+    animation-delay: 0.3s;
+  }
+
+  /* ═══════ DIVIDER ═══════ */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, var(--white-08) 0%, var(--white-20) 50%, var(--white-08) 100%);
+    margin: 0;
+    animation: fadeIn 0.7s ease both;
+    animation-delay: 0.5s;
+  }
+
+  /* ═══════ PRODUCTS ═══════ */
+  .products {
+    padding: 80px 0;
+  }
+  .products-header {
+    margin-bottom: 48px;
+    animation: fadeUp 0.7s ease both;
+    animation-delay: 0.5s;
+  }
+  .products-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--white-40);
+    margin-bottom: 8px;
+  }
+  .products-header h2 {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--white-60);
+    letter-spacing: 0.2px;
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .product-card {
+    background: var(--white-04);
+    border: 1px solid var(--white-08);
+    border-radius: 16px;
+    padding: 40px 36px;
+    text-decoration: none;
+    color: var(--white);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.7s ease both;
+  }
+  .product-card:nth-child(1) { animation-delay: 0.6s; }
+  .product-card:nth-child(2) { animation-delay: 0.7s; }
+
+  .product-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    right: 0;
+    height: 2px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .product-card.relay::before {
+    background: linear-gradient(90deg, var(--indigo), var(--indigo-light));
+  }
+  .product-card.nous::before {
+    background: linear-gradient(90deg, var(--cyan), var(--cyan-light));
+  }
+
+  .product-card:hover {
+    background: var(--white-08);
+    border-color: var(--white-20);
+    transform: translateY(-2px);
+  }
+  .product-card:hover::before {
+    opacity: 1;
+  }
+
+  .product-status {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-bottom: 20px;
+  }
+  .product-card.relay .product-status {
+    background: rgba(79, 70, 229, 0.15);
+    color: var(--indigo-light);
+  }
+  .product-card.nous .product-status {
+    background: rgba(8, 145, 178, 0.15);
+    color: var(--cyan-light);
+  }
+
+  .product-name {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    margin-bottom: 10px;
+  }
+  .product-tagline {
+    font-size: 15px;
+    color: var(--white-40);
+    line-height: 1.65;
+    margin-bottom: 28px;
+  }
+
+  .product-link {
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: gap 0.2s ease;
+  }
+  .product-card.relay .product-link { color: var(--indigo-light); }
+  .product-card.nous .product-link { color: var(--cyan-light); }
+  .product-card:hover .product-link { gap: 12px; }
+
+  .product-link svg {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.2s ease;
+  }
+  .product-card:hover .product-link svg {
+    transform: translateX(2px);
+  }
+
+  /* ═══════ ABOUT ═══════ */
+  .about {
+    padding: 80px 0;
+  }
+  .about-content {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 60px;
+    animation: fadeUp 0.7s ease both;
+    animation-delay: 0.8s;
+  }
+  .about-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--white-40);
+    padding-top: 4px;
+  }
+  .about-text p {
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--white-60);
+    margin-bottom: 20px;
+    max-width: 540px;
+  }
+  .about-text p:last-child { margin-bottom: 0; }
+  .about-text strong { color: var(--white-90); font-weight: 600; }
+
+  /* ═══════ DETAILS GRID ═══════ */
+  .details {
+    padding: 60px 0 80px;
+  }
+  .details-grid {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 60px;
+    animation: fadeUp 0.7s ease both;
+    animation-delay: 0.9s;
+  }
+  .detail-items {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+  .detail-item {}
+  .detail-key {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--white-40);
+    margin-bottom: 6px;
+  }
+  .detail-value {
+    font-size: 15px;
+    color: var(--white-60);
+    line-height: 1.6;
+  }
+  .detail-value a {
+    color: var(--indigo-light);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .detail-value a:hover { color: var(--white-90); }
+
+  /* ═══════ FOOTER ═══════ */
+  footer {
+    border-top: 1px solid var(--white-08);
+    padding: 40px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    animation: fadeIn 0.7s ease both;
+    animation-delay: 1s;
+  }
+  .footer-left {
+    font-size: 13px;
+    color: var(--white-40);
+  }
+  .footer-links {
+    display: flex;
+    gap: 24px;
+    list-style: none;
+  }
+  .footer-links a {
+    font-size: 13px;
+    color: var(--white-40);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .footer-links a:hover { color: var(--white-90); }
+
+  /* ═══════ ANIMATIONS ═══════ */
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* ═══════ RESPONSIVE ═══════ */
+  @media (max-width: 768px) {
+    .container { padding: 0 24px; }
+    nav { padding: 24px 0; }
+    .nav-links { gap: 20px; }
+    .hero { padding: 80px 0 60px; }
+    .hero h1 { font-size: 36px; }
+    .hero p { font-size: 16px; }
+    .product-grid { grid-template-columns: 1fr; }
+    .about-content,
+    .details-grid { grid-template-columns: 1fr; gap: 24px; }
+    .detail-items { grid-template-columns: 1fr; gap: 24px; }
+    footer {
+      flex-direction: column;
+      gap: 16px;
+      text-align: center;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .hero h1 { font-size: 30px; }
+    .nav-links { display: none; }
+    .product-card { padding: 28px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+
+<div class="container">
+
+  <!-- NAV -->
+  <nav>
+    <a href="/" class="nav-wordmark">Pylon<span>HQ</span></a>
+    <ul class="nav-links">
+      <li><a href="#products">Products</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-eyebrow">AI Data Infrastructure</div>
+    <h1>We build the foundation <em>for intelligent data operations.</em></h1>
+    <p>PylonHQ develops self-hosted, AI-native infrastructure that gives companies control over their data — without sacrificing intelligence.</p>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- PRODUCTS -->
+  <section class="products" id="products">
+    <div class="products-header">
+      <div class="products-label">Products</div>
+      <h2>Two products. One mission: data sovereignty meets AI intelligence.</h2>
+    </div>
+
+    <div class="product-grid">
+
+      <a href="https://relaydata.ai" class="product-card relay" target="_blank" rel="noopener">
+        <div class="product-status">Available</div>
+        <div class="product-name">RelayData</div>
+        <p class="product-tagline">Intelligent data pipelines, deployed in your environment. 400+ connectors, AI-driven schema mapping, and self-healing sync — on infrastructure you control.</p>
+        <div class="product-link">
+          relaydata.ai
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </div>
+      </a>
+
+      <a href="#" class="product-card nous">
+        <div class="product-status">Coming soon</div>
+        <div class="product-name">NousDB</div>
+        <p class="product-tagline">AI-native database infrastructure. Intelligent storage, retrieval, and data operations — designed for the next generation of data-driven applications.</p>
+        <div class="product-link">
+          In development
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="about-content">
+      <div class="about-label">About</div>
+      <div class="about-text">
+        <p><strong>PylonHQ is a data infrastructure company</strong> building tools for businesses that refuse to choose between intelligence and control.</p>
+        <p>Every product we ship is self-hosted by default, AI-native by design, and priced fairly. No vendor data access. No per-row billing. No compliance surprises.</p>
+        <p>We're a small, focused team based in the EU. We build for data engineers and CTOs who've been burned by SaaS lock-in and believe infrastructure should be owned, not rented.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- DETAILS -->
+  <section class="details">
+    <div class="details-grid">
+      <div class="about-label">Details</div>
+      <div class="detail-items">
+        <div class="detail-item">
+          <div class="detail-key">Entity</div>
+          <div class="detail-value">PylonHQ Kft.<br>Budapest, Hungary</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-key">Open Source</div>
+          <div class="detail-value">Coming soon</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-key">Contact</div>
+          <div class="detail-value"><a href="/cdn-cgi/l/email-protection#2d45484141426d5d54414243455c0349485b"><span class="__cf_email__" data-cfemail="3d55585151527d4d44515253554c1359584b">[email&#160;protected]</span></a></div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-key">Compliance</div>
+          <div class="detail-value">GDPR · EU data residency</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-left">© 2026 PylonHQ</div>
+    <ul class="footer-links">
+      <li><a href="/privacy">Privacy</a></li>
+      <li><a href="/terms">Terms</a></li>
+    </ul>
+  </footer>
+
+</div>
+
+</body>
+</html>
